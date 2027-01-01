@@ -208,7 +208,17 @@ function Profile({ c, act }) {
       )}
       <History
         c={c}
-        markPresent={(id) => act("attendance/" + id + "/present")}
+        markPresent={(id) => {
+          if (
+            count(c, "Present") === 14 &&
+            !confirm(
+              "Mark this final session as Present? This will complete the course and issue the bill.",
+            )
+          )
+            return;
+          act("attendance/" + id + "/present");
+        }}
+        undoPresent={(id) => act("attendance/" + id + "/undo")}
       />
     </>
   );

@@ -41,6 +41,7 @@ Use YYYY-MM-DD for dates and slot IDs such as 05:00 and 14:30 for IST starts. Th
 | PATCH /admin/enrollments/:id/change-slot | Effective date and slot. Use the enrollment id |
 | PATCH /admin/enrollments/:id/cancel or /archive | Empty object |
 | PATCH /admin/attendance/:id/present | Empty object. Marks an active course attendance row present and records the admin action. |
+| PATCH /admin/attendance/:id/undo | Empty object. Undoes a Present row on an active, unbilled course (back to Pending or Absent based on scheduled date) and records the admin action. |
 | GET /admin/attendance | Attendance with student and reservation details. Filtering and CSV run in the browser |
 | GET /admin/schedule?date=2027-04-01 | Reserved days and blocks |
 | POST /admin/slots/block | date, slot and reason |

@@ -177,7 +177,7 @@ export function Verify({ run, success }) {
 }
 export const count = (c, status) =>
   c.days.filter((d) => d.entry.status === status).length;
-export function History({ c, check, enteredToday, markPresent }) {
+export function History({ c, check, enteredToday, markPresent, undoPresent }) {
   const next = c.days.find(
     (d) => d.entry.status === "Pending" && d.scheduledDate >= today(),
   );
@@ -258,17 +258,35 @@ export function History({ c, check, enteredToday, markPresent }) {
             (a.status === "Present" ||
               (c.status === "Active" &&
                 ["Pending", "Absent"].includes(a.status))) ? (
-              <label className="flex items-center gap-2 min-h-11 cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="w-5 h-5 min-h-0 accent-emerald-700"
-                  aria-label={"Present for day " + a.dayNumber}
-                  checked={a.status === "Present"}
-                  disabled={a.status === "Present"}
-                  onChange={() => markPresent(a.id)}
-                />
-                Present
-              </label>
+              (() => {
+                const isPresent = a.status === "Present";
+                const canUndo =
+                  isPresent && undoPresent && c.status === "Active" && !c.bill;
+                const canMark = !isPresent && c.status === "Active";
+                const canToggle = canMark || canUndo;
+                return (
+                  <label
+                    className={
+                      "flex items-center gap-2 min-h-11 " +
+                      (canToggle
+                        ? "cursor-pointer"
+                        : "opacity-55 cursor-not-allowed")
+                    }
+                  >
+                    <input
+                      type="checkbox"
+                      className="w-5 h-5 min-h-0 accent-emerald-700"
+                      aria-label={"Present for day " + a.dayNumber}
+                      checked={isPresent}
+                      disabled={!canToggle}
+                      onChange={() =>
+                        isPresent ? undoPresent(a.id) : markPresent(a.id)
+                      }
+                    />
+                    Present
+                  </label>
+                );
+              })()
             ) : a.status === "Present" ? (
               "Locked"
             ) : (
@@ -279,7 +297,7 @@ export function History({ c, check, enteredToday, markPresent }) {
       />
       <p>
         {markPresent
-          ? "Check Present to record a session immediately. Saved entries are locked."
+          ? "Check or uncheck Present to record or undo a session on active, unbilled courses."
           : "Attendance includes student check-ins and entries recorded by the school."}
       </p>
     </>

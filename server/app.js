@@ -571,6 +571,27 @@ action("attendance/:id/present", async (tx, id, body, adminId) => {
   });
   return [prior, updated];
 });
+action("attendance/:id/undo", async (tx, id, body, adminId) => {
+  z.object({}).strict().parse(body);
+  const prior = await tx.attendance.findUniqueOrThrow({
+    where: { id },
+    include: { course: { include: { bill: true } } },
+  });
+  ensure(
+    prior.course.status === "Active" &&
+      !prior.course.bill &&
+      prior.status === "Present",
+    "Only Present sessions on active, unbilled courses can be undone.",
+  );
+  const nextStatus =
+    prior.scheduledDate < now().slice(0, 10) ? "Absent" : "Pending";
+  await tx.$queryRaw`SELECT set_config('padmalaya.marking_admin',${adminId},true)`;
+  const updated = await tx.attendance.update({
+    where: { id },
+    data: { status: nextStatus, entryTimestamp: null, dailyPhone: null },
+  });
+  return [prior, updated];
+});
 for (const op of ["approve", "reject", "propose"])
   action("bookings/:id/" + op, async (tx, id, p) => {
     const b = await tx.bookingRequest.findUniqueOrThrow({ where: { id } });

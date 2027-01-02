@@ -576,7 +576,7 @@ export default function Admin({ run, logout }) {
     d.scheduledDate,
     d.slot.shift,
     range(d.slot),
-    d.entry.dayNumber,
+    count(d.c, "Present") + "/15",
     d.entry.status,
     stamp(d.entry.entryTimestamp),
   ]);
